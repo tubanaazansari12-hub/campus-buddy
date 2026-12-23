@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Buddy - College Assistant</title>
+<style>
+:root{--purple:#48205d;--accent:#e83d55;--bg:#f5f2f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#25212a}
+.app{width:100%;max-width:680px;height:min(94vh,900px);min-height:560px;margin:3vh auto;background:#fff;border-radius:24px;box-shadow:0 12px 35px #33204418;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(120deg,var(--purple),#702967);color:white;padding:24px 26px}
+header h1{font-size:25px;margin:0 0 7px}header p{margin:5px 0}.status{font-size:14px;margin-top:18px}
+#chat{padding:20px 18px;overflow-y:auto;flex:1;background:#fcfbfd}
+.msg{max-width:88%;padding:13px 15px;margin:10px 0;border-radius:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#eeeaf1;border-bottom-left-radius:5px;margin-right:auto}
+.user{background:var(--purple);color:white;border-bottom-right-radius:5px;margin-left:auto}
+.quick{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid #eee}
+.quick button{background:white;border:1px solid #d9cce2;color:#48205d;border-radius:22px;padding:10px 14px;font-size:14px}
+form{display:flex;gap:10px;padding:12px 18px 18px;border-top:1px solid #eee}
+input{min-width:0;flex:1;border:2px solid #29242c;border-radius:28px;padding:14px 17px;font-size:16px}
+form button{border:0;background:var(--accent);color:white;border-radius:28px;padding:0 22px;font-weight:bold;font-size:16px}
+footer{text-align:center;color:#777;font-size:12px;padding:0 10px 12px}
+button{cursor:pointer}
+@media(max-width:600px){.app{height:100vh;min-height:0;margin:0;border-radius:0}.msg{max-width:92%}header{padding:22px 20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>🎓 Campus Buddy</h1><p>Your College Assistant</p><div class="status">• Online demo · Rule-based chatbot</div></header>
+<main id="chat" aria-live="polite"><div class="msg bot">Hello! Welcome to Campus Buddy. 👋
+I can help with common college questions. What would you like to know?</div></main>
+<div class="quick" aria-label="Suggested questions">
+<button type="button" data-q="What are the admission documents?">Admission documents</button>
+<button type="button" data-q="Which courses are available?">Courses</button>
+<button type="button" data-q="What are the college timings?">College timings</button>
+<button type="button" data-q="What facilities are available?">Facilities</button>
+<button type="button" data-q="How can I contact the college?">Contact</button>
+</div>
+<form id="form"><input id="question" type="text" placeholder="Type your question..." autocomplete="off" aria-label="Type your question"><button type="submit">Send</button></form>
+<footer>Campus Buddy · Student support demo</footer>
+</div>
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('question');
+function addMessage(text,kind){const div=document.createElement('div');div.className='msg '+kind;div.textContent=text;chat.appendChild(div);chat.scrollTop=chat.scrollHeight;}
+function getReply(raw){
+ const q=raw.toLowerCase().replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
+ if(/\b(hi|hello|hey|good morning|good afternoon)\b/.test(q))return "Hello! How can I help you with college information today?";
+ if(q.includes('admission')||q.includes('document')||q.includes('certificate')||q.includes('marksheet'))return "Commonly requested admission documents may include previous marksheets, a school leaving/transfer certificate, identity proof, photographs and any applicable category or eligibility documents. The exact list depends on the college and course. Please confirm it with your college admission office.";
+ if(q.includes('course')||q.includes('program')||q.includes('degree'))return "Course availability differs by college and academic year. Please check your college's official prospectus or contact the admission office for the current course list.";
+ if(q.includes('timing')||q.includes('time')||q.includes('schedule')||q.includes('hours'))return "College timings can vary by course, class schedule and day. Please check your timetable or confirm the current timings with the college office.";
+ if(q.includes('facilit')||q.includes('library')||q.includes('lab')||q.includes('sports')||q.includes('computer'))return "Common college facilities may include a library, laboratories, computer facilities, sports areas and student support services. Please check with your college to confirm which facilities are available.";
+ if(q.includes('contact')||q.includes('phone')||q.includes('email')||q.includes('address')||q.includes('reach'))return "For the correct phone number, email address or address, please use your college's official website, prospectus or notice board. I don't want to give you an incorrect contact detail.";
+ if(q.includes('fee')||q.includes('fees')||q.includes('scholarship'))return "Fees and scholarship details vary by college, course and eligibility. Please check the latest fee structure and scholarship notices on your college's official website or ask the accounts/admission office.";
+ if(q.includes('exam')||q.includes('result')||q.includes('attendance'))return "For exam dates, results and attendance rules, please check the latest official college notice or contact your department office.";
+ return "Sorry, I don't have information about that question yet. I can help with admission documents, courses, college timings, facilities or contact information. Please try one of these topics or ask your college office for details.";
+}
+function sendQuestion(text){const q=text.trim();if(!q)return;addMessage(q,'user');addMessage(getReply(q),'bot');input.value='';input.focus();}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();sendQuestion(input.value);});
+document.querySelectorAll('.quick button').forEach(btn=>btn.addEventListener('click',()=>sendQuestion(btn.dataset.q)));
+</script>
+</body>
+</html>
